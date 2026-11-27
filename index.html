@@ -19,16 +19,17 @@
   // ลิงก์ระบบจริง (Google Apps Script) : ถ้าวันหลังเปลี่ยนลิงก์ แก้บรรทัดนี้บรรทัดเดียว คิวอาร์โค้ดที่พิมพ์ไปแล้วยังใช้ได้เหมือนเดิม
   var APP = 'https://script.google.com/macros/s/AKfycbxG729uE-KO9bfmLVNuzfeYFJNZCVM6DP8BNpV5WKz2ozr8zXYmD-r_SPmY8W-pNpQ8Jw/exec';
   // ส่งต่อพารามิเตอร์ เช่น ?mode=show (จอใหญ่)
-  var q = location.search || '';
-  var target = APP + q;
-  if (!/[?&]stay=1\b/.test(q)) location.replace(target);
+  var target = APP + (location.search || '');
 </script>
 <style>
   :root{--p:#6D28D9;--a:#F59E0B;--bg:#F5F3FF;--fg:#1F1147;--mut:#5B5480}
   @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#140D2B;--fg:#F3F0FF;--mut:#B9B2D9}}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);
-    font-family:"Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;padding:16px}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg)}
+  /* แสดงระบบเต็มหน้าจอ : แถบ "แอปพลิเคชันนี้สร้างโดยผู้ใช้ Google Apps Script" จะไม่ขึ้น และแถบที่อยู่แสดงลิงก์ทางการ */
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#fff}
+  #splash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);
+    font-family:"Sarabun","Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;padding:16px;transition:opacity .35s;z-index:2}
+  #splash.hide{opacity:0;pointer-events:none}
   .card{max-width:460px;width:100%;text-align:center}
   .logo{font-size:64px;line-height:1;margin-bottom:8px}
   h1{margin:0;font-size:2rem;color:var(--p)}
@@ -42,14 +43,24 @@
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="logo">🏆</div>
-    <h1>ทิกแล้งเกมส์ 2569</h1>
-    <p>การแข่งขันกีฬา-กรีฑานักเรียน<br>กลุ่มโรงเรียนตำบลหนองโพนงาม</p>
-    <div class="bar"><i></i></div>
-    <a class="btn" id="go" href="#">เข้าสู่เว็บไซต์การแข่งขัน</a>
-    <p class="small">กำลังพาไปหน้าผลการแข่งขันสด… ถ้าหน้าไม่เปลี่ยน กดปุ่มด้านบน</p>
+  <iframe id="app" title="ทิกแล้งเกมส์ 2569" allow="fullscreen; clipboard-read; clipboard-write; autoplay; screen-wake-lock" allowfullscreen></iframe>
+  <div id="splash">
+    <div class="card">
+      <div class="logo">🏆</div>
+      <h1>ทิกแล้งเกมส์ 2569</h1>
+      <p>การแข่งขันกีฬา-กรีฑานักเรียน<br>กลุ่มโรงเรียนตำบลหนองโพนงาม</p>
+      <div class="bar"><i></i></div>
+      <p class="small">กำลังโหลดผลการแข่งขันสด…</p>
+      <p class="small" id="slow" style="display:none">โหลดนานผิดปกติ? <a class="btn" id="go" href="#" target="_top">เปิดเว็บไซต์การแข่งขัน</a></p>
+    </div>
   </div>
-  <script>document.getElementById('go').href = target;</script>
+  <script>
+    var f = document.getElementById('app'), sp = document.getElementById('splash');
+    document.getElementById('go').href = target;
+    f.onload = function () { setTimeout(function () { sp.className = 'hide'; }, 300); };
+    f.src = target;
+    setTimeout(function () { document.getElementById('slow').style.display = ''; }, 12000);
+  </script>
+  <noscript><p style="text-align:center"><a href="https://script.google.com/macros/s/AKfycbxG729uE-KO9bfmLVNuzfeYFJNZCVM6DP8BNpV5WKz2ozr8zXYmD-r_SPmY8W-pNpQ8Jw/exec">เปิดเว็บไซต์การแข่งขัน</a></p></noscript>
 </body>
 </html>
